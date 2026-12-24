@@ -152,7 +152,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
 .mbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;font-weight:800;color:var(--mut)}
 .mbars b{display:block;width:100%;border-radius:8px 8px 3px 3px;margin:3px 0}
 .list{display:grid;gap:4px;font-size:13.5px}
-.list div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #EFE7CF}
+.list > div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #EFE7CF}
 /* frescura */
 .fr{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
 .frc{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sh)}
@@ -242,6 +242,11 @@ body.wide main.wrap{max-width:1760px}
 .mx .pill{font-size:11px;padding:3px 7px}
 .mx .t td.dm{max-width:130px}
 .frc td:nth-child(2){white-space:nowrap}
+
+.rc h3{flex-wrap:wrap;gap:6px}
+.si{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px dashed #EFE7CF;font-size:14px}
+.sr{display:flex;align-items:center;gap:8px}.sb{width:110px}
+@media (max-width:760px){.si{grid-template-columns:1fr}.sb{flex:1}}
 
 </style>
 </head>
@@ -427,6 +432,7 @@ function build(){
   const pen = {}; const nCli = hist.size||1;
   for(const [c,h] of hist) for(const s of h) pen[s]=(pen[s]||0)+1;
   for(const s in pen) pen[s]/=nCli;
+  for(const k in PENV) delete PENV[k];
   X = {months,cur,prev,P,M,corte,bdTot,bdDone,frac,vends,hist,pen,active, cy, cm, hasPad};
 }
 const vOf  = c => (D.clis[c]||{}).v || '';
@@ -716,18 +722,58 @@ function vCli(c){
 }
 
 /* Surtido sugerido */
-let SU=['CZA'], SOPEN=null;
+let SU=['CZA'], SOPEN=null, SC=null, SQ='';
+const PENV={};
+function penVend(v){ // % de la cartera de ESE vendedor que compró cada SKU (últimos 4 meses)
+  if(PENV[v]) return PENV[v];
+  const cl=clientsOf(v).filter(c=>X.hist.has(c)), cnt={};
+  for(const c of cl) for(const s of X.hist.get(c)) cnt[s]=(cnt[s]||0)+1;
+  return PENV[v]={cnt,n:cl.length||1};
+}
+function cliSurtido(c){
+  const k=D.clis[c]; if(!k) return '';
+  const v=k.v, pv=penVend(v), h=X.hist.get(c)||new Set();
+  const out=[];
+  for(const s in pv.cnt){ const sk=+s, f=X.P[sk]; if(!f||f.skip||h.has(sk)||!X.active.has(sk)||!SU.includes(f.un)) continue;
+    const p=pv.cnt[s]/pv.n; if(p>=0.15) out.push({s:sk,f,p,n:pv.cnt[s]}); }
+  out.sort((a,b)=>b.p-a.p);
+  const r=X.M[X.cur].get(c);
+  const byU=UNS.filter(u=>SU.includes(u)).map(u=>{ const L=out.filter(o=>o.f.un===u); if(!L.length) return '';
+    return `<div class="rc" style="margin-top:12px"><h3><span style="color:${UNC[u]}">${UNN[u]} · ${L.length} productos para ofrecer</span><span class="pill p-bl">compra ${r?r.sku[u].size:0} SKU este mes</span></h3>
+      <div class="slist">${L.map(o=>`<div class="si"><b>${esc(tc(o.f.n))}</b><div class="sr"><span class="sb">${bar(o.p*100,100,UNC[u])}</span><span class="pill p-bl">${o.n} de ${pv.n} clientes · ${nf(o.p*100)}%</span></div></div>`).join('')}</div></div>`; }).join('');
+  return `<div class="fh" style="margin-top:14px"><h1>${esc(tc(k.n))}</h1><div class="m">#${c} · ${esc(tc(k.d||''))} · ${esc(vn(v))}${k.f?` · Visita ${k.f}`:''}</div>
+    <div class="chips"><span class="pill p-bl">Comparado con los ${pv.n} clientes de ${esc(first(v))}</span><a class="pill p-yl" href="#cli-${c}">Ver ficha completa →</a></div></div>
+    ${byU || `<div class="panel empty"><b>¡Tiene todo!</b>Ya compra todos los productos que lleva la cartera de ${esc(first(v))}.</div>`}`;
+}
+function cliMatches(q){
+  q=q.trim().toLowerCase(); if(!q) return [];
+  return clientsOf(VEND).filter(c=>String(c).startsWith(q)||(D.clis[c].n||'').toLowerCase().includes(q)).slice(0,8);
+}
 function vSurtido(){
   const cl=clientsOf(VEND), opp=[];
   for(const s of X.active){ const f=X.P[s]; if(!f||f.skip||!SU.includes(f.un)) continue; const p=X.pen[s]||0; if(p<0.15) continue;
     const miss=cl.filter(c=>!(X.hist.get(c)||new Set()).has(s)); if(miss.length) opp.push({s,f,p,miss}); }
   opp.sort((a,b)=>b.p*b.miss.length-a.p*a.miss.length);
   const seg=UNS.map(u=>`<button class="${SU.includes(u)?'on':''}" data-u="${u}">${UNN[u]}</button>`).join('');
-  return head('Surtido sugerido', who()) + `<div class="panel"><div class="ph"><div><h2>Oportunidades de ${SU.map(u=>UNN[u]).join(' + ')}</h2><p>Productos que compra gran parte de la cartera AS y estos clientes no compraron en los últimos 4 meses. Tocá un producto para ver a quién ofrecérselo.</p></div><div class="seg" id="sus">${seg}</div></div>
+  return head('Surtido sugerido', who()) + `
+  <div class="panel"><div class="ph"><div><h2>¿Qué le ofrezco a este cliente?</h2><p>Escribí el código o el nombre del cliente. Te muestra los productos que <b>no compró</b> en los últimos 4 meses y que <b>sí compra la cartera de su vendedor</b>, de más a menos comprado.</p></div><div class="seg" id="sus">${seg}</div></div>
+    <div style="position:relative;max-width:520px"><input class="inp" id="scq" inputmode="search" placeholder="Código de cliente (ej: 151557) o nombre" value="${esc(SQ)}" style="width:100%;font-size:17px;padding:13px 16px" autocomplete="off">
+    <div id="scl" style="position:absolute;left:0;right:0;top:100%;z-index:20"></div></div>
+    <div id="scr">${SC?cliSurtido(SC):''}</div></div>
+  <div class="panel"><div class="ph"><div><h2>Oportunidades de ${SU.map(u=>UNN[u]).join(' + ')} en toda la cartera</h2><p>Productos que compra gran parte de la cartera AS y estos clientes no compraron en los últimos 4 meses. Tocá un producto para ver a quién ofrecérselo.</p></div></div>
   <div class="tw" style="max-height:none"><table class="t"><thead><tr><th class="l">Producto</th><th>Lo compra</th><th>Clientes sin el producto</th><th></th></tr></thead><tbody>
   ${opp.slice(0,30).map((o,i)=>`<tr data-i="${o.s}" style="cursor:pointer"><td class="l nm">${esc(tc(o.f.n))}</td><td><span class="pill p-bl">${nf(o.p*100)}% de la cartera</span></td><td><b style="font-family:Unbounded;color:var(--rd)">${o.miss.length}</b></td><td>${SOPEN===o.s?'▲':'▼'}</td></tr>
     ${SOPEN===o.s?`<tr><td colspan="4" class="l" style="white-space:normal;background:#FFF8E7">${o.miss.map(c=>`<a href="#cli-${c}" class="pill p-yl" style="margin:3px">${esc(tc(D.clis[c].n))} · ${c}${!ONE()?` (${esc(first(vOf(c)))})`:''}</a>`).join('')}</td></tr>`:''}`).join('')}
   </tbody></table></div></div>`;
+}
+function bindSurtido(){
+  const i=$('#scq'), L=$('#scl'), R=$('#scr'); if(!i) return;
+  const pick=c=>{ SC=c; SQ=String(c); i.value=SQ; L.innerHTML=''; R.innerHTML=cliSurtido(c); };
+  i.oninput=()=>{ SQ=i.value; const m=cliMatches(i.value);
+    if(m.length===1 && String(m[0])===i.value.trim()){ pick(m[0]); return; }
+    L.innerHTML = m.length ? `<div style="background:#fff;border-radius:14px;box-shadow:var(--sh);overflow:hidden;border:2px solid var(--line)">${m.map(c=>`<div data-c="${c}" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid #F2ECD9;font-weight:700"><b style="color:var(--navy2)">${c}</b> · ${esc(tc(D.clis[c].n))} <span style="color:var(--mut);font-size:12px">${esc(first(vOf(c)))}</span></div>`).join('')}</div>` : (i.value.trim()?'<div style="background:#fff;border-radius:14px;padding:10px 14px;color:var(--mut);font-weight:700">No encontré ese cliente en la cartera seleccionada</div>':'');
+    L.querySelectorAll('[data-c]').forEach(d=>d.onclick=()=>pick(+d.dataset.c)); };
+  i.onkeydown=e=>{ if(e.key==='Enter'){ const m=cliMatches(i.value); if(m.length) pick(m[0]); } };
 }
 
 /* SKU x PDV */
@@ -995,7 +1041,7 @@ function route(){
   if(r==='admin') bindAdmin();
   if(r==='matrix'){ $('#mxq').oninput=e=>{MX.q=e.target.value; $('#mxt').innerHTML=matrixTable();}; document.querySelectorAll('#mxd button').forEach(b=>b.onclick=()=>{ const d=b.dataset.d; if(!d) MX.dias=[]; else MX.dias = MX.dias.includes(d) ? MX.dias.filter(x=>x!==d) : [...MX.dias,d]; if(MX.dias.length===6) MX.dias=[]; route(); }); $('#mxx').onclick=exportMatrix; }
   if(r==='clientes'){ const i=$('#cq'); i.oninput=e=>{CQ=e.target.value; $('#cres').innerHTML=cliList();}; }
-  if(r==='surtido'){ document.querySelectorAll('#sus button').forEach(b=>b.onclick=()=>{ const u=b.dataset.u; SU = SU.includes(u) ? SU.filter(x=>x!==u) : [...SU,u]; if(!SU.length) SU=[u]; SOPEN=null; route(); }); document.querySelectorAll('tr[data-i]').forEach(t=>t.onclick=()=>{SOPEN=SOPEN===+t.dataset.i?null:+t.dataset.i; route();}); }
+  if(r==='surtido'){ document.querySelectorAll('#sus button').forEach(b=>b.onclick=()=>{ const u=b.dataset.u; SU = SU.includes(u) ? SU.filter(x=>x!==u) : [...SU,u]; if(!SU.length) SU=[u]; SOPEN=null; route(); }); document.querySelectorAll('tr[data-i]').forEach(t=>t.onclick=()=>{SOPEN=SOPEN===+t.dataset.i?null:+t.dataset.i; route();}); bindSurtido(); }
   if(r==='recuperar'){ document.querySelectorAll('#rts button').forEach(b=>b.onclick=()=>{RT=b.dataset.t; route();});
     document.querySelectorAll('#rus button').forEach(b=>b.onclick=()=>{ const u=b.dataset.u; RU = RU.includes(u) ? RU.filter(x=>x!==u) : [...RU,u]; if(!RU.length) RU=[u]; route(); }); }
   if(r==='ptc'||r==='ptr') imgFallback();

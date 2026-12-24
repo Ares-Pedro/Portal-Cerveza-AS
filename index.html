@@ -675,9 +675,6 @@ function vRitmo(){
       <div class="vt2"><div><small>Variable hoy</small><b>${money(T.h)}</b></div><div><small>Si cierra con la tendencia</small><b>${money(T.t)}</b></div><div><small>Si llega a la próxima escala en todo</small><b>${money(T.n)}</b></div></div></div>
       <div class="rhead"><span>Llegada al objetivo</span><span>Variable</span></div>
       ${FO.map(([k,l,c])=>row(k,l,z[k],c,true)).join('')}</div>`; }
-  if(!ONE() && pas.tot) html += `<div class="rc" style="background:var(--cream2)"><h3>TOTAL ${ANY()?'SELECCIÓN':'AS'}</h3>
-      <div class="vt2"><div><small>Variable hoy (vendedores)</small><b>${money(G.h)}</b></div><div><small>Con la tendencia</small><b>${money(G.t)}</b></div><div><small>Próxima escala</small><b>${money(G.n)}</b></div></div>
-      ${!ANY()?FO.map(([k,l,c])=>row(k,l,pas.tot[k],c,false)).join(''):''}</div>`;
   html += '</div></div>';
   html += `<div class="panel"><div class="ph"><div><h2>Escala del variable por segmento</h2><p>Lo que cobra cada vendedor según la llegada al objetivo de cada segmento.</p></div></div><div class="tw" style="max-height:none"><table class="t"><thead><tr><th>Llegada desde</th><th>Cobra</th><th>Cerveza Core + Value</th><th>Above Core</th><th>Total UNG</th><th>Aguas</th><th>Total</th></tr></thead><tbody>
     ${VAR_ESC.map(r=>`<tr ${r[0]===100?'class="tot"':''}><td><b>${nf(r[0],1)}%</b></td><td>${r[1]}%</td><td>${money(r[2])}</td><td>${money(r[3])}</td><td>${money(r[4])}</td><td>${money(r[5])}</td><td><b>${money(r[2]+r[3]+r[4]+r[5])}</b></td></tr>`).join('')}

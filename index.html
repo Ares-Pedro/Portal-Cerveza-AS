@@ -258,6 +258,28 @@ body.wide main.wrap{max-width:1760px}
 .vt2 b{white-space:nowrap;font-size:14px;display:block;margin-top:2px}
 @media (max-width:760px){.vt2 b{font-size:12px}}
 
+.rt1{grid-template-columns:1fr}
+.rcw .rch{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.rcw .rch h3{margin:0;font-size:20px}
+.rcw .vt2{margin:0;min-width:min(100%,560px)}
+.rhead{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--mut);border-bottom:2px solid var(--line);padding:6px 0}
+.rrow2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rrow2 .rrow{margin:6px 0}
+.vr2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vr2>div{border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.vr2 small{font-size:11px;font-weight:800;color:var(--mut)}
+.vr2 b{font-family:Unbounded;font-size:16px;color:var(--navy);white-space:nowrap}
+.vr2 .pill{align-self:flex-start;font-size:11px;padding:2px 8px}
+.vh{background:#FFF4D6}.vn{background:#E9F7EE}
+.vf{font-size:12px;font-weight:700;color:#5a4a1a}.vf b{font-family:Figtree;font-size:12.5px;color:var(--rd)}
+@media (max-width:900px){.rhead{display:none}.rrow2{grid-template-columns:1fr;gap:4px}.vr2 b{font-size:14px}}
+@media (max-width:760px){
+  .rcw .vt2{grid-template-columns:1fr;gap:6px}
+  .rcw .vt2 div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .rcw .vt2 b{font-size:14px;margin:0}
+  .vr2 b{font-size:13px}
+}
+
 </style>
 </head>
 <body>
@@ -608,16 +630,16 @@ function objOf(v){
 }
 // Escala de variable por llegada al objetivo de cada segmento (por vendedor)
 const VAR_ESC = [ // [llegada desde %, % que cobra, Core+Value(Total Cerveza), Above Core, UNG, Aguas]
-  [65,45,295809.83,130459.43,104446.71,34777.87],
-  [75.1,65,427280.87,188441.40,150867.48,50234.70],
-  [80.1,76,499589.94,220331.48,176398.89,58735.96],
-  [85.1,80,525884.15,231927.88,185683.05,61827.33],
-  [90.1,92,604766.77,266717.06,213535.50,71101.43],
-  [95.1,96,631060.98,278313.45,222819.66,74192.79],
-  [100,100,657355.18,289909.85,232103.81,77284.16],
-  [100.1,106,696796.50,307304.44,246030.04,81921.21],
-  [103.1,114,749384.91,330497.23,264598.34,88103.94],
-  [105.1,118,775679.12,342093.62,273882.49,91195.31]];
+  [65,45,129527.04,57124.62,45734.36,15228.28],
+  [75.1,65,187094.61,82513.34,66060.74,21996.40],
+  [80.1,76,218756.78,96477.13,77240.25,25718.87],
+  [85.1,80,230270.29,101554.88,81305.53,27072.50],
+  [90.1,92,264810.84,116788.11,93501.36,31133.37],
+  [95.1,96,276324.35,121865.85,97566.64,32487.00],
+  [100,100,287837.87,126943.60,101631.91,33840.62],
+  [100.1,106,305108.14,134560.21,107729.83,35871.06],
+  [103.1,114,328135.17,144715.70,115860.38,38578.31],
+  [105.1,118,339648.68,149793.45,119925.66,39931.93]];
 const VAR_COL = {CZA:2, AC:3, UNG:4, AGUA:5};
 const money = v => '$ ' + nf(v,0);
 function escOf(p){ let e=null; for(const r of VAR_ESC) if(p+1e-9>=r[0]) e=r; return e; }
@@ -629,8 +651,11 @@ function varInfo(k,z){
 }
 function varHTML(k,z){
   const v=varInfo(k,z); if(!v) return '';
-  const nx = v.nx ? `Próxima escala <b>${nf(v.nx[0],1)}%</b> → <b>${money(v.$n)}</b> <span class="up">(+${money(v.$n-v.$h)})</span> · faltan <b style="color:var(--rd)">${nf(v.faltaN,v.faltaN<1?2:1)} HL</b>` : '<b class="up">¡Escala máxima!</b>';
-  return `<div class="vr"><span>💰 Hoy cobra <b>${money(v.$h)}</b>${v.eh?` <span class="pill p-gy">${v.eh[1]}%</span>`:' <span class="pill p-rd">no llega al 65%</span>'}</span><span>${nx}</span></div>`;
+  const fl = v.faltaN<0.1 ? 'menos de 0,1 HL' : nf(v.faltaN,1)+' HL';
+  return `<div class="vr2">
+    <div class="vh"><small>💰 Hoy cobra</small><b>${money(v.$h)}</b>${v.eh?`<span class="pill p-gy">escala ${nf(v.eh[0],1)}% · cobra ${v.eh[1]}%</span>`:'<span class="pill p-rd">no llega al 65%</span>'}</div>
+    <div class="vn">${v.nx?`<small>Próxima escala ${nf(v.nx[0],1)}%</small><b>${money(v.$n)}</b><span class="up" style="font-weight:800">+${money(v.$n-v.$h)}</span><span class="vf">Faltan <b>${fl}</b></span>`:'<small>Escala máxima</small><b class="up" style="white-space:normal;font-size:14px;line-height:1.3">¡Ya llegaste a la máxima escala, felicitaciones! 🚀💪🏻</b>'}</div>
+  </div>`;
 }
 function vRitmo(){
   const vs = ANY()?VEND:X.vends, pas=D.pas;
@@ -639,14 +664,16 @@ function vRitmo(){
   const dh=pas.dh||X.bdTot, dp=pas.dp||X.bdDone, mk=Math.min(100,dp/dh*100);
   const row=(k,lab,z,col,withVar)=>{ if(!z||!z.o) return '';
     const av=z.a*100, td=z.t*100, st=td>=100?'p-gr':(td>=95?'p-yl':'p-rd');
-    return `<div class="rrow"><div class="a"><span>${lab}</span><span>${nf(z.r,1)} / ${nf(z.o,1)} HL · <span class="pill p-bl">${nf(av)}%</span></span></div>${bar(z.r,z.o,col,mk)}
-      <div class="b"><span>Tendencia de cierre: <span class="pill ${st}">${nf(td)}%</span></span><span>${z.f>0?`Faltan ${nf(z.f,1)} HL al 100% · <b style="color:var(--ink)">${nf(z.m,1)} HL por día</b>`:'<b class="up">¡Objetivo cumplido!</b>'}</span></div>${withVar?varHTML(k,z):''}</div>`; };
+    const inner = `<div class="a"><span>${lab}</span><span>${nf(z.r,1)} / ${nf(z.o,1)} HL · <span class="pill p-bl">${nf(av)}%</span></span></div>${bar(z.r,z.o,col,mk)}
+      <div class="b"><span>Tendencia de cierre: <span class="pill ${st}">${nf(td)}%</span></span><span>${z.f>0?`Faltan ${nf(z.f,1)} HL al 100% · <b style="color:var(--ink)">${nf(z.m,1)} HL por día</b>`:'<b class="up">¡Objetivo cumplido!</b>'}</span></div>`;
+    return withVar ? `<div class="rrow2"><div class="rrow">${inner}</div>${varHTML(k,z)}</div>` : `<div class="rrow">${inner}</div>`; };
   const totVar = z => { let h=0,t=0,n=0; for(const [k] of FO){ const v=varInfo(k,z[k]); if(v){ h+=v.$h; t+=v.$t; n+=v.$n!=null?v.$n:v.$h; } } return {h,t,n}; };
-  let html = head('Objetivos del mes', who()) + `<div class="panel"><div class="ph"><div><h2>${MESL[X.cm-1]} · informe PAS al ${esc(pas.hasta||'')}</h2><p>Días hábiles ${nf(dh,1)} · días peso transcurridos ${nf(dp,1)}. La línea azul marca dónde deberías estar hoy. Tendencia = cómo cerrás el mes si seguís a este ritmo. 💰 = variable según la escala de llegada de cada segmento.</p></div></div><div class="rt">`;
+  let html = head('Objetivos del mes', who()) + `<div class="panel"><div class="ph"><div><h2>${MESL[X.cm-1]} · informe PAS al ${esc(pas.hasta||'')}</h2><p>Días hábiles ${nf(dh,1)} · días peso transcurridos ${nf(dp,1)}. La línea azul marca dónde deberías estar hoy. Tendencia = cómo cerrás el mes si seguís a este ritmo. 💰 = variable según la escala de llegada de cada segmento.</p></div></div><div class="rt rt1">`;
   let G={h:0,t:0,n:0};
   for(const v of vs){ const z=pas.v[v]; if(!z) continue; const T=totVar(z); G.h+=T.h; G.t+=T.t; G.n+=T.n;
-    html += `<div class="rc"><h3>${esc(vn(v))}</h3>
-      <div class="vt2"><div><small>Variable hoy</small><b>${money(T.h)}</b></div><div><small>Si cierra con la tendencia</small><b>${money(T.t)}</b></div><div><small>Si llega a la próxima escala en todo</small><b>${money(T.n)}</b></div></div>
+    html += `<div class="rc rcw"><div class="rch"><h3>${esc(vn(v))}</h3>
+      <div class="vt2"><div><small>Variable hoy</small><b>${money(T.h)}</b></div><div><small>Si cierra con la tendencia</small><b>${money(T.t)}</b></div><div><small>Si llega a la próxima escala en todo</small><b>${money(T.n)}</b></div></div></div>
+      <div class="rhead"><span>Llegada al objetivo</span><span>Variable</span></div>
       ${FO.map(([k,l,c])=>row(k,l,z[k],c,true)).join('')}</div>`; }
   if(!ONE() && pas.tot) html += `<div class="rc" style="background:var(--cream2)"><h3>TOTAL ${ANY()?'SELECCIÓN':'AS'}</h3>
       <div class="vt2"><div><small>Variable hoy (vendedores)</small><b>${money(G.h)}</b></div><div><small>Con la tendencia</small><b>${money(G.t)}</b></div><div><small>Próxima escala</small><b>${money(G.n)}</b></div></div>

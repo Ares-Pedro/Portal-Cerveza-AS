@@ -248,6 +248,16 @@ body.wide main.wrap{max-width:1760px}
 .sr{display:flex;align-items:center;gap:8px}.sb{width:110px}
 @media (max-width:760px){.si{grid-template-columns:1fr}.sb{flex:1}}
 
+.vr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:7px;padding:8px 10px;background:#FFF8E1;border-radius:10px;font-size:12.5px;font-weight:600;color:#5a4a1a}
+.vr b{color:var(--ink)}
+.vt2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
+.vt2 div{background:linear-gradient(150deg,var(--navy2),var(--navy));color:#fff;border-radius:12px;padding:8px 10px}
+.vt2 small{display:block;font-size:10.5px;color:#C9D6F5;font-weight:700;line-height:1.2}
+.vt2 b{font-family:Unbounded;font-size:15px;color:var(--gold)}
+@media (max-width:760px){.vt2 b{font-size:13px}}
+.vt2 b{white-space:nowrap;font-size:14px;display:block;margin-top:2px}
+@media (max-width:760px){.vt2 b{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -596,20 +606,55 @@ function objOf(v){
   if(D.demo&&X.prev){ const b=agg(X.prev,v); const cza=Math.round(b.hl.CZA*1.08); return {cza, ac:Math.round(cza*0.2), ej:true}; }
   return null;
 }
+// Escala de variable por llegada al objetivo de cada segmento (por vendedor)
+const VAR_ESC = [ // [llegada desde %, % que cobra, Core+Value(Total Cerveza), Above Core, UNG, Aguas]
+  [65,45,295809.83,130459.43,104446.71,34777.87],
+  [75.1,65,427280.87,188441.40,150867.48,50234.70],
+  [80.1,76,499589.94,220331.48,176398.89,58735.96],
+  [85.1,80,525884.15,231927.88,185683.05,61827.33],
+  [90.1,92,604766.77,266717.06,213535.50,71101.43],
+  [95.1,96,631060.98,278313.45,222819.66,74192.79],
+  [100,100,657355.18,289909.85,232103.81,77284.16],
+  [100.1,106,696796.50,307304.44,246030.04,81921.21],
+  [103.1,114,749384.91,330497.23,264598.34,88103.94],
+  [105.1,118,775679.12,342093.62,273882.49,91195.31]];
+const VAR_COL = {CZA:2, AC:3, UNG:4, AGUA:5};
+const money = v => '$ ' + nf(v,0);
+function escOf(p){ let e=null; for(const r of VAR_ESC) if(p+1e-9>=r[0]) e=r; return e; }
+function varInfo(k,z){
+  const col=VAR_COL[k]; if(!col||!z||!z.o) return null;
+  const hoy=z.r/z.o*100, tend=(z.t||0)*100;
+  const eh=escOf(hoy), et=escOf(tend), nx=VAR_ESC.find(r=>r[0]>hoy+1e-9);
+  return { hoy, tend, eh, et, $h: eh?eh[col]:0, $t: et?et[col]:0, nx, $n: nx?nx[col]:null, faltaN: nx? Math.max(0, nx[0]/100*z.o - z.r) : 0 };
+}
+function varHTML(k,z){
+  const v=varInfo(k,z); if(!v) return '';
+  const nx = v.nx ? `Próxima escala <b>${nf(v.nx[0],1)}%</b> → <b>${money(v.$n)}</b> <span class="up">(+${money(v.$n-v.$h)})</span> · faltan <b style="color:var(--rd)">${nf(v.faltaN,v.faltaN<1?2:1)} HL</b>` : '<b class="up">¡Escala máxima!</b>';
+  return `<div class="vr"><span>💰 Hoy cobra <b>${money(v.$h)}</b>${v.eh?` <span class="pill p-gy">${v.eh[1]}%</span>`:' <span class="pill p-rd">no llega al 65%</span>'}</span><span>${nx}</span></div>`;
+}
 function vRitmo(){
   const vs = ANY()?VEND:X.vends, pas=D.pas;
   if(!pas||!pas.v) return vRitmoCalc();
-  const FO=[['CZA','Total Cerveza',UNC.CZA],['AC','Above Core','var(--ac)'],['UNG','Total UNG',UNC.UNG],['AGUA','Total Aguas',UNC.AGUA]];
+  const FO=[['CZA','Total Cerveza (Core + Value)',UNC.CZA],['AC','Above Core','var(--ac)'],['UNG','Total UNG',UNC.UNG],['AGUA','Total Aguas',UNC.AGUA]];
   const dh=pas.dh||X.bdTot, dp=pas.dp||X.bdDone, mk=Math.min(100,dp/dh*100);
-  const row=(lab,z,col)=>{ if(!z||!z.o) return '';
+  const row=(k,lab,z,col,withVar)=>{ if(!z||!z.o) return '';
     const av=z.a*100, td=z.t*100, st=td>=100?'p-gr':(td>=95?'p-yl':'p-rd');
     return `<div class="rrow"><div class="a"><span>${lab}</span><span>${nf(z.r,1)} / ${nf(z.o,1)} HL · <span class="pill p-bl">${nf(av)}%</span></span></div>${bar(z.r,z.o,col,mk)}
-      <div class="b"><span>Tendencia de cierre: <span class="pill ${st}">${nf(td)}%</span></span><span>${z.f>0?`Faltan ${nf(z.f,1)} HL · <b style="color:var(--ink)">${nf(z.m,1)} HL por día</b>`:'<b class="up">¡Objetivo cumplido!</b>'}</span></div></div>`; };
-  let html = head('Objetivos del mes', who()) + `<div class="panel"><div class="ph"><div><h2>${MESL[X.cm-1]} · informe PAS al ${esc(pas.hasta||'')}</h2><p>Días hábiles ${nf(dh,1)} · días peso transcurridos ${nf(dp,1)}. La línea azul marca dónde deberías estar hoy. Tendencia = cómo cerrás el mes si seguís a este ritmo.</p></div></div><div class="rt">`;
-  for(const v of vs){ const z=pas.v[v]; if(!z) continue;
-    html += `<div class="rc"><h3>${esc(vn(v))}</h3>${FO.map(([k,l,c])=>row(l,z[k],c)).join('')}</div>`; }
-  if(!ANY() && pas.tot) html += `<div class="rc" style="background:var(--cream2)"><h3>TOTAL AS</h3>${FO.map(([k,l,c])=>row(l,pas.tot[k],c)).join('')}</div>`;
+      <div class="b"><span>Tendencia de cierre: <span class="pill ${st}">${nf(td)}%</span></span><span>${z.f>0?`Faltan ${nf(z.f,1)} HL al 100% · <b style="color:var(--ink)">${nf(z.m,1)} HL por día</b>`:'<b class="up">¡Objetivo cumplido!</b>'}</span></div>${withVar?varHTML(k,z):''}</div>`; };
+  const totVar = z => { let h=0,t=0,n=0; for(const [k] of FO){ const v=varInfo(k,z[k]); if(v){ h+=v.$h; t+=v.$t; n+=v.$n!=null?v.$n:v.$h; } } return {h,t,n}; };
+  let html = head('Objetivos del mes', who()) + `<div class="panel"><div class="ph"><div><h2>${MESL[X.cm-1]} · informe PAS al ${esc(pas.hasta||'')}</h2><p>Días hábiles ${nf(dh,1)} · días peso transcurridos ${nf(dp,1)}. La línea azul marca dónde deberías estar hoy. Tendencia = cómo cerrás el mes si seguís a este ritmo. 💰 = variable según la escala de llegada de cada segmento.</p></div></div><div class="rt">`;
+  let G={h:0,t:0,n:0};
+  for(const v of vs){ const z=pas.v[v]; if(!z) continue; const T=totVar(z); G.h+=T.h; G.t+=T.t; G.n+=T.n;
+    html += `<div class="rc"><h3>${esc(vn(v))}</h3>
+      <div class="vt2"><div><small>Variable hoy</small><b>${money(T.h)}</b></div><div><small>Si cierra con la tendencia</small><b>${money(T.t)}</b></div><div><small>Si llega a la próxima escala en todo</small><b>${money(T.n)}</b></div></div>
+      ${FO.map(([k,l,c])=>row(k,l,z[k],c,true)).join('')}</div>`; }
+  if(!ONE() && pas.tot) html += `<div class="rc" style="background:var(--cream2)"><h3>TOTAL ${ANY()?'SELECCIÓN':'AS'}</h3>
+      <div class="vt2"><div><small>Variable hoy (vendedores)</small><b>${money(G.h)}</b></div><div><small>Con la tendencia</small><b>${money(G.t)}</b></div><div><small>Próxima escala</small><b>${money(G.n)}</b></div></div>
+      ${!ANY()?FO.map(([k,l,c])=>row(k,l,pas.tot[k],c,false)).join(''):''}</div>`;
   html += '</div></div>';
+  html += `<div class="panel"><div class="ph"><div><h2>Escala del variable por segmento</h2><p>Lo que cobra cada vendedor según la llegada al objetivo de cada segmento.</p></div></div><div class="tw" style="max-height:none"><table class="t"><thead><tr><th>Llegada desde</th><th>Cobra</th><th>Cerveza Core + Value</th><th>Above Core</th><th>Total UNG</th><th>Aguas</th><th>Total</th></tr></thead><tbody>
+    ${VAR_ESC.map(r=>`<tr ${r[0]===100?'class="tot"':''}><td><b>${nf(r[0],1)}%</b></td><td>${r[1]}%</td><td>${money(r[2])}</td><td>${money(r[3])}</td><td>${money(r[4])}</td><td>${money(r[5])}</td><td><b>${money(r[2]+r[3]+r[4]+r[5])}</b></td></tr>`).join('')}
+    </tbody></table></div><p style="font-size:12px;color:var(--mut);font-weight:600;margin:8px 4px 0">Debajo del 65% de llegada no se cobra ese segmento.</p></div>`;
   if(pas.marcas&&pas.marcas.length){
     const CAT=new Set(['AGUAS','BEB ENERGIZANTES','BEBIDAS SABORIZADAS','CERVEZAS','GASEOSAS','ISOTONICAS','Total Division']);
     const ms=pas.marcas.filter(m=>m.o>0.5);

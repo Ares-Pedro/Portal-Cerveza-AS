@@ -331,6 +331,39 @@ body.wide main.wrap{max-width:1760px}
 .rt>*,.rrow2>*,.vr2>*{min-width:0}
 @media (max-width:760px){.rcw .vt2{min-width:0}.vr2 b{white-space:normal}.rrow .a,.rrow .b{flex-wrap:wrap;gap:4px}}
 
+/* compartir */
+.shb{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.shbtn{border:0;background:#25D366;color:#fff;font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:0 4px 0 rgba(10,22,58,.3)}
+.shbtn:nth-child(2){background:#fff;color:#128C7E;border:2px solid #25D366}
+.shbtn:disabled{opacity:.6}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#14306E;color:#fff;font-weight:800;padding:12px 18px;border-radius:14px;opacity:0;transition:.25s;z-index:99;pointer-events:none;box-shadow:var(--sh)}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.vt{flex-wrap:wrap}
+@media (max-width:760px){.shb{margin-left:0;width:100%}.shbtn{flex:1}}
+
+/* simulador */
+.simtop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.simtop>div{background:#fff;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.simtop small{font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.simtop b{font-family:Unbounded;font-size:20px;color:var(--navy)}
+.simtop .pill{align-self:flex-start;font-size:11px}
+.simg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:8px}
+.simc{background:#fff;border-radius:16px;padding:12px 14px;border:2px solid transparent;display:flex;flex-direction:column;gap:4px}
+.simc:hover{border-color:var(--gold)}
+.simh{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.simh b{font-family:Unbounded;color:var(--navy);font-size:17px}.simh span{font-size:12px;color:var(--mut);font-weight:700;text-align:right}
+.simn{font-family:Unbounded;font-weight:900;font-size:32px;color:var(--cza);line-height:1.1}.simn small{font-family:Figtree;font-size:13px;color:var(--mut)}
+.sims{font-size:12px;font-weight:700;color:var(--mut)}
+.simu{font-size:12px;font-weight:700;color:var(--mut);border-top:1px dashed var(--line);padding-top:6px}
+.simu input{width:46px;border:1px solid var(--line);border-radius:6px;padding:1px 4px;font:inherit;font-weight:800;margin:0 2px}
+.simq{display:flex;gap:6px;margin-top:4px}.simq input{flex:1;min-width:0;text-align:center;border:2px solid var(--line);border-radius:10px;font:inherit;font-weight:900;font-size:17px;padding:6px}
+.simq button{width:42px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-size:20px;font-weight:900;cursor:pointer}
+.simres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,.8fr);gap:14px;align-items:center;background:linear-gradient(150deg,#E9F7EE,#FFF8E1);border-radius:18px;padding:14px 16px;margin-top:14px;border:2px solid #fff}
+.simres small{font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;display:block}
+.simrl b,.simrv b{font-family:Unbounded;font-size:24px;color:var(--navy);display:block}.simrl span{font-size:12.5px;font-weight:700;color:#555}
+@media (max-width:760px){.simtop{grid-template-columns:1fr 1fr}.simres{grid-template-columns:1fr}.simg{grid-template-columns:1fr 1fr}.simn{font-size:24px}}
+.simg>*,.simtop>*,.simres>*{min-width:0}
+@media (max-width:760px){.simg{grid-template-columns:1fr}.simtop b{font-size:16px}#simt{max-width:100%}}
+
 </style>
 </head>
 <body>
@@ -592,7 +625,7 @@ function vbar(){
     if(VEND.length===X.vends.length) VEND=[];
     store.set('vend',JSON.stringify(VEND)); vbar(); route(); });
 }
-const head = (t,s) => `<a class="back" href="#">← Inicio</a><div class="vt"><h1>${t}</h1>${s?`<span class="stamp">${s}</span>`:''}</div>`;
+const head = (t,s) => `<a class="back" href="#">← Inicio</a><div class="vt"><h1>${t}</h1>${s?`<span class="stamp">${s}</span>`:''}<div class="shb" id="shb"></div></div>`;
 const who  = () => !ANY() ? 'Todo el equipo' : VEND.length>2 ? `${VEND.length} vendedores` : VEND.map(vn).join(' + ');
 const curL = () => `${MESL[X.cm-1]} al ${X.corte}/${X.cm}`;
 function kpi(l,col,v,unit,sub){ return `<div class="kpi"><div class="l"><i style="background:${col}"></i>${l}</div><div class="v">${v}<small>${unit||''}</small></div><div class="s">${sub||''}</div></div>`; }
@@ -614,7 +647,7 @@ function vHome(){
   const greet = ONE() ? `¡Hola ${first(ONE())}!` : '¡Hola equipo!';
   const T=(href,ic,col,t,p,bd,cls='')=>`<a class="tile ${cls}" href="${href}">${bd!=null&&bd!==''?`<span class="bd">${bd}</span>`:''}<div class="ic" style="background:${col}">${ic}</div><h3>${t}</h3><p>${p}</p><span class="ar">→</span></a>`;
   return `
-  <div class="hello"><div><h1>${greet} 🍺</h1><p>¿Qué vamos a ver hoy? · Datos de ${curL()}</p></div><span class="stamp">Actualizado ${fmtUpd()}</span></div>
+  <div class="hello"><div><h1>${greet} 🍺</h1><p>¿Qué vamos a ver hoy? · Datos de ${curL()}</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="stamp">Actualizado ${fmtUpd()}</span><div class="shb" id="shb"></div></div></div>
   ${D.demo?`<div class="demo">Vista de ejemplo armada con la venta septiembre–diciembre. Los objetivos son de muestra hasta que cargues los reales.</div>`:''}
   <div class="kpis">
     ${UNS.map(u=>{ const y=yoySame(VEND,u); return kpi(UNN[u],UNC[u],nf(a.hl[u]),'HL',cmpS(a.hl[u],pz(u),'MA a la fecha')); }).join('')}
@@ -628,7 +661,7 @@ function vHome(){
   <div class="tiles">
     ${T('#dia','🗓️','#FFC94A','Mi día','Qué venderle a cada cliente de la ruta de hoy',nToday?`${nToday} ctes hoy`:'')}
     ${T('#ritmo','O','#FFC94A','Objetivos del mes','Volumen Total CZA y Above Core · proyección y falta por día')}
-    ${T('#ranking','🏆','#FFC94A','Ranking','Quién lidera en crecimiento, mix, cobertura y surtido')}
+    ${T('#simulador','📦','#FFC94A','Simulador de bultos','Cuántos bultos de cada calibre te faltan y cuánto suma a tu variable')}
   </div>
   <div class="sec-t">Clientes y surtido</div>
   <div class="tiles">
@@ -643,6 +676,7 @@ function vHome(){
   <div class="tiles">
     ${T('#ptc','$','#8DE0B0','PTC','Precio al consumidor · Cerveza')}
     ${T('#ptr','%','#7FE3DC','PTR','Precio al retail · Cerveza')}
+    ${T('#ranking','🏆','#FFC94A','Ranking','Quién lidera en crecimiento, mix, cobertura y surtido')}
   </div>`;
 }
 function fmtUpd(){ const u=D.updated||''; if(!u) return '–'; const d=new Date(u); return isNaN(d)?u:`${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
@@ -829,7 +863,7 @@ function vCli(c){
   const g=gv(c); const fch=MSEG.map(([q,s])=>`<span class="pill ${g.seg[q]?'p-gr':'p-gy'}">${g.seg[q]?'✓':'✗'} ${s}</span>`).join('');
   const rl=k.rl||{}; const edf=UNS.map(u=>{ const z=rl[u]; const rp=k.g?k.g.rep[UNI[u]]:null;
     return `<div><span><b>${UNN[u]}</b>${z?` · ${z.eq} equipo${z.eq===1?'':'s'}`:''}</span><span>${repPill(rp)}${z&&z.falta>0?` <span class="pill p-rd">faltan ${nf(z.falta)} L</span>`:''}</span></div>`; }).join('');
-  return `<a class="back" href="javascript:history.back()">← Volver</a>
+  return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><a class="back" href="javascript:history.back()">← Volver</a><div class="shb" id="shb"></div></div>
   <div class="fh" style="margin-top:12px"><h1>${esc(tc(k.n))}</h1><div class="m">#${c} · ${esc(tc(k.d||''))} · ${esc(vn(k.v))}${k.f?` · Visita ${k.f}`:''}${k.o?` · Orden ${k.o}`:''}</div>
    <div class="chips">${k.s?`<span class="pill p-bl">${esc(tc(k.s))}</span>`:''}<span class="pill p-bl">EDF: ${k.e==null?'s/d':k.e}</span>${r?`<span class="pill p-pu">Mix AC ${nf(r.hl.CZA?r.ac/r.hl.CZA*100:0)}%</span>`:''}${r&&r.last?`<span class="pill p-bl">Última compra: ${r.last}/${X.cm}</span>`:''}</div></div>
   <div class="panel"><div class="ph"><h2>Para la próxima visita</h2></div>${acts.length?`<div class="acts" style="border:0;margin:0;padding:0">${acts.map(actHTML).join('')}</div>`:'<div class="act"><span class="e p-gr">✓</span><span><b>Al día</b></span></div>'}</div>
@@ -1025,6 +1059,67 @@ function vPromotor(){
       <div class="pemp"><b>¿EMPATE? Se define en un mano a mano</b><br>Gana el que se lleva 2 de estos 3: <span class="pill p-yl">SKU x PDV (CZA + UNG)</span> <span class="pill p-yl">Creación de Valor</span> <span class="pill p-yl">Ejecución</span></div></div>
    </div></div>`;
   return h;
+}
+
+/* Simulador de bultos y calibres */
+const SIM_CAL = {
+  CZA:[['Litro retornable','1000 cc',1,12],['Lata','473 cc',.473,24],['Latón','710 cc',.71,16],['Stella / porrón','975 cc',.975,12],['Botella','340 cc',.34,24],['Lata chica','269 cc',.269,24]],
+  AC: [['Lata','473 cc',.473,24],['Latón','710 cc',.71,16],['Stella','975 cc',.975,12],['Litro (Andes / Patagonia)','1000 cc',1,12],['Corona porrón','330 cc',.33,24]],
+  UNG:[['Gaseosa','2,25 L',2.25,8],['Gaseosa','2 L',2,8],['Gaseosa','3 L',3,6],['Gaseosa','1,5 L',1.5,6],['Isotónica / chica','500 cc',.5,6]],
+  AGUA:[['Agua','2 L',2,6],['Bidón','6,4 L',6.4,2],['Agua','1,5 L',1.5,6],['Agua chica','500 cc',.5,12]] };
+const SIM_SEG=[['CZA','Total Cerveza'],['AC','Above Core'],['UNG','UNG'],['AGUA','Aguas']];
+let SIM={v:null, k:'CZA', meta:null, q:{}, u:{}};
+const hlB = (k,i) => { const c=SIM_CAL[k][i]; const u=SIM.u[k+i]??c[3]; return c[2]*u/100; };
+function simState(){
+  const v=SIM.v, pas=D.pas&&D.pas.v&&D.pas.v[v]; const z=pas?pas[SIM.k]:null;
+  let add=0; SIM_CAL[SIM.k].forEach((c,i)=>{ add+=(+SIM.q[SIM.k+i]||0)*hlB(SIM.k,i); });
+  return {z, add};
+}
+function vSimulador(){
+  if(!SIM.v || !X.vends.includes(SIM.v)) SIM.v = ONE() || X.vends[0];
+  if(ANY() && ONE() && SIM.v!==ONE()) SIM.v=ONE();
+  const {z}=simState();
+  const vsel=`<select class="inp" id="simv" style="min-width:0">${X.vends.map(v=>`<option value="${esc(v)}" ${v===SIM.v?'selected':''}>${esc(vn(v))}</option>`).join('')}</select>`;
+  const seg=SIM_SEG.map(([k,l])=>`<button class="${k===SIM.k?'on':''}" data-k="${k}">${l}</button>`).join('');
+  let h=head('Simulador de bultos', vn(SIM.v))+`<div class="panel"><div class="ph"><div><h2>¿Cuántos bultos me faltan?</h2><p>Elegí el segmento y el calibre: te digo cuántos bultos son los HL que te faltan, y cuánto suma cada bulto a tu llegada y a tu variable.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${vsel}<div class="seg" id="simk">${seg}</div></div></div>
+    <div id="simbody">${simBody()}</div></div>`;
+  return h;
+}
+function simBody(){
+  const k=SIM.k, {z,add}=simState();
+  if(!z||!z.o) return '<div class="empty"><b>Sin objetivo para este segmento</b>Falta el PAS (hoja 2052).</div>';
+  const falta=Math.max(0,z.o-z.r), vi=varInfo(k,z);
+  const targets=[...new Set([100, ...VAR_ESC.map(r=>r[0]).filter(p=>p>z.r/z.o*100+1e-9)])].sort((a,b)=>a-b).slice(0,5);
+  if(!SIM.meta || !targets.includes(SIM.meta)) SIM.meta = vi&&vi.nx ? (z.r/z.o<1?100:vi.nx[0]) : 100;
+  const need=Math.max(0, SIM.meta/100*z.o - z.r);
+  const nz={...z, r:z.r+add}; const nvi=varInfo(k,nz); const np=nz.r/z.o*100;
+  const tg=targets.map(t=>`<button class="${t===SIM.meta?'on':''}" data-t="${t}">${nf(t,1)}%${t===100?' · objetivo':''}</button>`).join('');
+  const cards=SIM_CAL[k].map((c,i)=>{ const hb=hlB(k,i), b=need>0?Math.ceil(need/hb):0, u=SIM.u[k+i]??c[3];
+    return `<div class="simc"><div class="simh"><b>${c[1]}</b><span>${esc(c[0])}</span></div>
+      <div class="simn">${nf(b)}<small> bultos</small></div><div class="sims">para llegar al ${nf(SIM.meta,1)}% · ${b?nf(b/Math.max(1,clientsOf(SIM.v).length),1)+' por cliente':'¡ya llegaste!'}</div>
+      <div class="simu">1 bulto = x<input type="number" min="1" class="simuu" data-i="${i}" value="${u}"> u = <b>${nf(hb,3)} HL</b></div>
+      <div class="simq"><button data-i="${i}" data-d="-1">−</button><input type="number" min="0" class="simqq" data-i="${i}" value="${SIM.q[k+i]||''}" placeholder="0"><button data-i="${i}" data-d="1">+</button></div></div>`; }).join('');
+  const nxt = nvi&&nvi.nx ? `Para la próxima escala (${nf(nvi.nx[0],1)}%) te faltan <b>${nf(nvi.faltaN,1)} HL</b>` : (nvi?'<b class="up">¡Llegás a la escala máxima! 🚀</b>':'');
+  return `<div class="simtop">
+     <div><small>Objetivo</small><b>${nf(z.o,1)} HL</b></div><div><small>Vendido</small><b>${nf(z.r,1)} HL</b><span class="pill p-bl">${nf(z.r/z.o*100)}%</span></div>
+     <div><small>Falta al 100%</small><b style="color:${falta?'var(--rd)':'var(--gr)'}">${falta?nf(falta,1)+' HL':'¡Cumplido!'}</b></div>
+     <div><small>Hoy cobra</small><b>${vi?money(vi.$h):'–'}</b>${vi&&vi.eh?`<span class="pill p-gy">escala ${nf(vi.eh[0],1)}%</span>`:''}</div></div>
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 6px"><b style="color:var(--navy)">¿A dónde querés llegar?</b><div class="seg" id="simt">${tg}</div><span style="font-weight:700;color:var(--mut)">→ faltan <b style="color:var(--ink)">${nf(need,1)} HL</b></span></div>
+   <div class="simg">${cards}</div>
+   <div class="simres"><div class="simrl"><small>Tu plan</small><b>+ ${nf(add,1)} HL</b><span>${SIM_CAL[k].map((c,i)=>+SIM.q[k+i]?`${SIM.q[k+i]} × ${c[1]}`:'').filter(Boolean).join(' + ')||'Cargá bultos en los calibres para armar tu plan'}</span></div>
+     <div class="simrb">${bar(nz.r,z.o,'var(--gr)',z.r/z.o*100)}<div class="b" style="display:flex;justify-content:space-between;font-weight:700;font-size:13px;margin-top:6px;color:var(--mut)"><span>Llegás al <b style="color:var(--ink)">${nf(np,1)}%</b> (${nf(nz.r,1)} HL)</span><span>${nxt}</span></div></div>
+     <div class="simrv"><small>Cobrarías</small><b>${nvi?money(nvi.$h):'–'}</b>${nvi&&vi&&nvi.$h>vi.$h?`<span class="up" style="font-weight:900">+${money(nvi.$h-vi.$h)}</span>`:''}</div></div>
+   <p style="font-size:12px;color:var(--mut);font-weight:600;margin:10px 2px 0">HL por bulto = litros del envase × unidades ÷ 100. Si algún pack tiene otra cantidad de unidades, cambiala en la tarjeta. Por cliente = bultos ÷ clientes de la cartera.</p>`;
+}
+function bindSim(){
+  const B=$('#simbody'); if(!B) return;
+  const re=()=>{ B.innerHTML=simBody(); bindSim(); try{ bindShare('simulador'); }catch(e){} };
+  const sv=$('#simv'); if(sv) sv.onchange=()=>{ SIM.v=sv.value; SIM.q={}; route(); };
+  document.querySelectorAll('#simk button').forEach(b=>b.onclick=()=>{ SIM.k=b.dataset.k; SIM.meta=null; route(); });
+  document.querySelectorAll('#simt button').forEach(b=>b.onclick=()=>{ SIM.meta=+b.dataset.t; re(); });
+  document.querySelectorAll('.simq button').forEach(b=>b.onclick=()=>{ const key=SIM.k+b.dataset.i; SIM.q[key]=Math.max(0,(+SIM.q[key]||0)+(+b.dataset.d)*(b.dataset.d>0?1:1)); re(); });
+  document.querySelectorAll('.simqq').forEach(i=>i.onchange=()=>{ SIM.q[SIM.k+i.dataset.i]=Math.max(0,parseInt(i.value)||0); re(); });
+  document.querySelectorAll('.simuu').forEach(i=>i.onchange=()=>{ SIM.u[SIM.k+i.dataset.i]=Math.max(1,parseInt(i.value)||1); re(); });
 }
 
 /* PTC / PTR (fotos que cambia Peter) */
@@ -1237,7 +1332,7 @@ function route(){
   if(!X) return;
   const h=location.hash.replace(/^#\/?/,''); const [r,arg]=h.split(/[\/-]/);
   document.querySelectorAll('#bnav a').forEach(a=>a.classList.toggle('on',a.dataset.r===(r||'')));
-  const V={'':vHome,dia:vDia,ritmo:vRitmo,matrix:vMatrix,clientes:vClientes,cli:()=>vCli(arg),surtido:vSurtido,sku:vSku,recuperar:vRecuperar,ranking:vRanking /* promotor:vPromotor — oculto hasta tener BEES y PM */,ptc:()=>vImg('ptc'),ptr:()=>vImg('ptr'),frescura:vFrescura,admin:vAdmin};
+  const V={'':vHome,dia:vDia,ritmo:vRitmo,matrix:vMatrix,clientes:vClientes,cli:()=>vCli(arg),surtido:vSurtido,sku:vSku,recuperar:vRecuperar,simulador:vSimulador,ranking:vRanking /* promotor:vPromotor — oculto hasta tener BEES y PM */,ptc:()=>vImg('ptc'),ptr:()=>vImg('ptr'),frescura:vFrescura,admin:vAdmin};
   $('#app').innerHTML=(V[r]||vHome)();
   $('#vbar').style.display = r==='admin'?'none':'';
   document.body.classList.toggle('wide', r==='matrix');
@@ -1248,6 +1343,8 @@ function route(){
   if(r==='recuperar'){ document.querySelectorAll('#rts button').forEach(b=>b.onclick=()=>{RT=b.dataset.t; route();});
     document.querySelectorAll('#rus button').forEach(b=>b.onclick=()=>{ const u=b.dataset.u; RU = RU.includes(u) ? RU.filter(x=>x!==u) : [...RU,u]; if(!RU.length) RU=[u]; route(); }); }
   if(r==='ptc'||r==='ptr') imgFallback();
+  if(r==='simulador') bindSim();
+  try{ bindShare(r||'',arg); }catch(e){ console.error(e); }
   if(r!=='cli') window.scrollTo(0,0);
   if(window.__fx) window.__fx();
 }
@@ -1296,6 +1393,199 @@ async function init(){
     els.forEach((el,n)=>{ if(n>120){ return; } el.classList.add('rv'); el.style.transitionDelay=Math.min(n,12)*35+'ms'; io.observe(el); });
   };
 })();
+
+
+/* ================= Compartir: foto resumen + texto para WhatsApp ================= */
+const strip = s => String(s||'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"');
+const pctC = p => p==null?'bl':p>=100?'gr':p>=95?'yl':'rd';
+const MED = ['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣'];
+const dateL = () => `${X.corte}/${X.cm}`;
+function SHARE(r,arg){
+  const vs = ANY()?VEND:X.vends, W=who();
+  if(r===''){
+    const a=agg(X.cur,VEND), cart=clientsOf(VEND).length; const foc=(D.focos||['PG','MU']); let fc=0; for(const [c,x] of X.M[X.cur]) if(inV(c,VEND)&&foc.some(q=>x.f[q])) fc++;
+    const K=[['Cerveza',nf(a.hl.CZA)+' HL',cmpS(a.hl.CZA,prevSame(VEND,'CZA'),'MA'),'#E8731E'],['UNG',nf(a.hl.UNG)+' HL',cmpS(a.hl.UNG,prevSame(VEND,'UNG'),'MA'),'#2F6FDE'],['Aguas',nf(a.hl.AGUA)+' HL',cmpS(a.hl.AGUA,prevSame(VEND,'AGUA'),'MA'),'#15A3C7'],['Mix Above Core',nf(a.mix,1)+'%','objetivo 40%','#7B4FD6'],
+             ['SKU x PDV CZA',nf(a.skuxpdv.CZA,1),a.ccc.CZA+' clientes','#E8731E'],['SKU x PDV UNG',nf(a.skuxpdv.UNG,1),a.ccc.UNG+' clientes','#2F6FDE'],['Cobertura foco',fc+' / '+cart,nf(fc/Math.max(1,cart)*100)+'% cartera','#B8861E'],['Clientes c/compra',a.n+' / '+cart,nf(a.n/Math.max(1,cart)*100)+'% cartera','#14306E']];
+    return {title:'Resumen del mes', sub:`${W} · ${MESL[X.cm-1]} al ${dateL()}`, kpis:K.map(k=>({l:k[0],v:k[1],s:strip(k[2]),c:k[3]})),
+      txt:`*🍺 RESUMEN ${MESL[X.cm-1].toUpperCase()} · ${W}*\n_Datos al ${dateL()}_\n\n`+K.map(k=>`▪️ *${k[0]}:* ${k[1]} (${strip(k[2])})`).join('\n')};
+  }
+  if(r==='ritmo' && D.pas && D.pas.v){
+    const FO=[['CZA','Cerveza'],['AC','Above Core'],['UNG','UNG'],['AGUA','Aguas']];
+    if(ONE()){
+      const v=ONE(), z=D.pas.v[v]||{};
+      const rows=FO.filter(([k])=>z[k]&&z[k].o).map(([k,l])=>{ const q=z[k], vi=varInfo(k,q); return {t:l, s:`${nf(q.r,1)} de ${nf(q.o,1)} HL · tendencia ${nf(q.t*100)}%`+(q.f>0?` · faltan ${nf(q.f,1)} HL (${nf(q.m,1)}/día)`:' · ¡cumplido!'), r:nf(q.a*100)+'%', pc:pctC(q.t*100),
+        s2: vi? (vi.nx?`💰 Hoy ${money(vi.$h)} → próxima escala ${nf(vi.nx[0],1)}%: ${money(vi.$n)} · faltan ${vi.faltaN<0.1?'menos de 0,1':nf(vi.faltaN,1)} HL`:`💰 ${money(vi.$h)} · ¡Escala máxima! 🚀`) : ''}; });
+      return {title:'Objetivos del mes', sub:`${vn(v)} · PAS al ${D.pas.hasta||dateL()}`, list:rows,
+        txt:`*🎯 OBJETIVOS ${MESL[X.cm-1].toUpperCase()} · ${vn(v)}*\n_PAS al ${D.pas.hasta||dateL()}_\n\n`+rows.map(o=>`*${o.t}: ${o.r}*\n${o.s}${o.s2?'\n'+o.s2:''}`).join('\n\n')};
+    }
+    const rows=vs.filter(v=>D.pas.v[v]).map(v=>{ const z=D.pas.v[v]; return [vn(v),...FO.map(([k])=>z[k]&&z[k].o?{t:nf(z[k].a*100)+'%',p:pctC(z[k].t*100)}:'–')]; }).sort((a,b)=>parseFloat(b[1].t)-parseFloat(a[1].t));
+    const T=D.pas.tot||{}; if(!ANY()) rows.push(['TOTAL AS',...FO.map(([k])=>T[k]?{t:nf(T[k].a*100)+'%',p:pctC(T[k].t*100)}:'–')]);
+    return {title:'Objetivos del mes', sub:`${W} · avance vs objetivo · PAS al ${D.pas.hasta||dateL()}`, table:{cols:['Vendedor',...FO.map(f=>f[1])],rows,tot:!ANY()}, note:'Color según la tendencia de cierre: verde ≥100% · amarillo ≥95% · rojo <95%',
+      txt:`*🎯 OBJETIVOS ${MESL[X.cm-1].toUpperCase()}* · avance vs objetivo\n_PAS al ${D.pas.hasta||dateL()}_\n\n`+rows.map(r=>`*${r[0]}*: `+FO.map((f,i)=>`${f[1]} ${r[i+1].t||'–'}`).join(' · ')).join('\n')};
+  }
+  if(r==='simulador'){
+    const k=SIM.k, z=D.pas&&D.pas.v&&D.pas.v[SIM.v]&&D.pas.v[SIM.v][k]; if(!z||!z.o) return null;
+    const need=Math.max(0,(SIM.meta||100)/100*z.o-z.r), lab=SIM_SEG.find(s=>s[0]===k)[1];
+    const items=SIM_CAL[k].map((c,i)=>{ const b=need>0?Math.ceil(need/hlB(k,i)):0; return {t:`${c[1]} · ${c[0]}`, s:`${nf(hlB(k,i),3)} HL por bulto`, r:nf(b)+' bultos', pc:'bl'}; });
+    return {title:'Simulador de bultos', sub:`${vn(SIM.v)} · ${lab}: faltan ${nf(need,1)} HL para el ${nf(SIM.meta||100,1)}%`, list:items,
+      txt:`*📦 ${lab.toUpperCase()} · ${vn(SIM.v)}*\n_Vendido ${nf(z.r,1)} de ${nf(z.o,1)} HL · faltan ${nf(need,1)} HL para el ${nf(SIM.meta||100,1)}%_\n\nEso es, en un solo calibre:\n`+items.map(o=>`▪️ *${o.r}* de ${o.t}`).join('\n')};
+  }
+  if(r==='ranking'){
+    const L=vs.map(v=>{ const z=(D.pas&&D.pas.v&&D.pas.v[v])||{}, a=agg(X.cur,v); return {v, cz:z.CZA?z.CZA.a*100:null, ac:z.AC?z.AC.a*100:null, ug:z.UNG?z.UNG.a*100:null, ag:z.AGUA?z.AGUA.a*100:null, mix:a.mix, cr:pc(a.hl.CZA,prevSame(v,'CZA'))}; }).sort((a,b)=>(b.cz??-1)-(a.cz??-1));
+    const P=x=>x==null?'–':{t:nf(x)+'%',p:pctC(x)};
+    const board=(t,k,f)=>`*${t}*\n`+L.slice().filter(o=>o[k]!=null).sort((a,b)=>b[k]-a[k]).map((o,i)=>`${MED[i]} ${vn(o.v)} ${f(o[k])}`).join('\n');
+    return {title:'Ranking', sub:`${W} · ${MESL[X.cm-1]} al ${dateL()}`, table:{cols:['Vendedor','Cerveza','Above C.','UNG','Aguas','Mix AC','Crec. CZA'], rows:L.map((o,i)=>[`${i+1}. ${vn(o.v)}`,P(o.cz),P(o.ac),P(o.ug),P(o.ag),{t:nf(o.mix,1)+'%',p:o.mix>=40?'gr':o.mix>=25?'yl':'rd'},{t:o.cr==null?'–':sgn(o.cr)+'%',p:o.cr==null?'bl':o.cr>=0?'gr':'rd'}])}, note:'Avance vs objetivo del mes (PAS) · Mix AC objetivo 40% · Crecimiento vs mes anterior a la misma fecha',
+      txt:`*🏆 RANKING ${MESL[X.cm-1].toUpperCase()}*\n_Al ${dateL()}_\n\n`+[board('Avance Total Cerveza','cz',x=>nf(x)+'%'),board('Avance Above Core','ac',x=>nf(x)+'%'),board('Avance UNG','ug',x=>nf(x)+'%'),board('Mix Above Core','mix',x=>nf(x,1)+'%')].join('\n\n')};
+  }
+  if(r==='matrix'){
+    const Q=[['PG','Pure Gold'],['MU','Michelob'],['LAT','Latones'],['Z','0,0%'],['BFT','Brahma FT'],['FF','Flying F.']];
+    const row=v=>{ const cl=clientsOf(v); let ccc=0,sc=0,nc=0,su=0,nu=0; const n={}; Q.forEach(([q])=>n[q]=0);
+      for(const c of cl){ const x=X.M[X.cur].get(c); if(!x) continue; if(x.f.CCC) ccc++; Q.forEach(([q])=>{ if(x.f[q]) n[q]++; }); if(x.sku.CZA.size){sc+=x.sku.CZA.size;nc++;} if(x.sku.UNG.size){su+=x.sku.UNG.size;nu++;} }
+      const N=cl.length||1; return {cl:cl.length, ccc, n, N, skc:nc?sc/nc:0, sku:nu?su/nu:0}; };
+    const P=(x,N)=>({t:nf(x/N*100)+'%',p:x/N>=0.8?'gr':x/N>=0.5?'yl':'rd'});
+    const rows=vs.map(v=>{ const o=row(v); return [vn(v),String(o.cl),...Q.map(([q])=>P(o.n[q],o.N)),nf(o.skc,1),nf(o.sku,1)]; });
+    if(!ONE()){ const o=row(ANY()?VEND:null); rows.push([ANY()?'TOTAL SELECC.':'TOTAL AS',String(o.cl),...Q.map(([q])=>P(o.n[q],o.N)),nf(o.skc,1),nf(o.sku,1)]); }
+    return {title:'Matrix · cobertura de focos', sub:`${W} · % de clientes que ya compraron · al ${dateL()}`, table:{cols:['Vendedor','Ctes',...Q.map(q=>q[1]),'SKU CZA','SKU UNG'],rows,tot:!ONE()}, note:'Verde ≥80% de la cartera · amarillo ≥50% · rojo <50%',
+      txt:`*▦ MATRIX · COBERTURA DE FOCOS*\n_% de clientes que ya compraron · al ${dateL()}_\n\n`+rows.map(r=>`*${r[0]}* (${r[1]} ctes)\n`+Q.map((q,i)=>`${q[1]} ${r[i+2].t}`).join(' · ')+`\nSKU x PDV CZA ${r[8]} · UNG ${r[9]}`).join('\n\n')};
+  }
+  if(r==='dia'){
+    const days=DSEL||['LUN']; const cl=clientsOf(VEND).filter(c=>{ const f=D.clis[c].f||''; return days.some(d=>f.includes(d)); }).sort((a,b)=>(vOf(a)>vOf(b)?1:vOf(a)<vOf(b)?-1:0)||(D.clis[a].o||0)-(D.clis[b].o||0));
+    const items=cl.map(c=>{ const k=D.clis[c], ac=actions(c).slice(0,2); return {t:`${tc(k.n)} · #${c}`+(!ONE()?` (${first(k.v)})`:''), s:ac.length?ac.map(x=>strip(x.h)).join(' / '):'✓ Al día', pc:ac.length?(ac[0].t==='rd'?'rd':ac[0].t==='yl'?'yl':'bl'):'gr', r:ac.length?ac.length+' acc.':'OK'}; });
+    return {title:'Mi día · ruta', sub:`${W} · ${days.join(' + ')} · ${cl.length} clientes`, list:items.slice(0,12), more:Math.max(0,items.length-12),
+      txt:`*🗓️ RUTA ${days.join(' + ')} · ${W}*\n_${cl.length} clientes · datos al ${dateL()}_\n\n`+items.map((o,i)=>`*${i+1}. ${o.t}*\n${o.s}`).join('\n\n')};
+  }
+  if(r==='recuperar'){
+    const cl=clientsOf(VEND), out=[];
+    for(const c of cl){ const pv=X.prev&&X.M[X.prev].get(c), x=X.M[X.cur].get(c); if(!pv) continue; const miss=UNS.filter(u=>RU.includes(u)&&pv.hl[u]>0.0001&&(!x||x.hl[u]<=0.0001)); if(miss.length) out.push({c,miss,hl:miss.reduce((s,u)=>s+pv.hl[u],0)}); }
+    out.sort((a,b)=>b.hl-a.hl);
+    const items=out.map(o=>({t:`${tc(D.clis[o.c].n)} · #${o.c}`+(!ONE()?` (${first(vOf(o.c))})`:''), s:`Falta: ${o.miss.map(u=>UNN[u]).join(', ')} · compró ${nf(o.hl,2)} HL en ${MESL[+X.prev.slice(5)-1].toLowerCase()}`, r:o.miss.length+' UN', pc:'rd'}));
+    return {title:'Clientes a recuperar', sub:`${W} · compraron en ${mlab(X.prev)} y no en ${mlab(X.cur)} · ${RU.length===3?'todas las UN':RU.map(u=>UNN[u]).join(' + ')}`, list:items.slice(0,12), more:Math.max(0,items.length-12),
+      txt:`*↩️ CLIENTES A RECUPERAR · ${W}*\n_Compraron en ${mlab(X.prev)} y todavía no en ${mlab(X.cur)} (${RU.map(u=>UNN[u]).join(' + ')})_\n\n`+items.map(o=>`▪️ *${o.t}*\n${o.s}`).join('\n')};
+  }
+  if(r==='sku'){
+    const ks=X.months.slice(-4); const T=u=>vs.map(v=>[vn(v),...ks.map(k=>nf(agg(k,v).skuxpdv[u],1)),(()=>{ const a=agg(X.cur,v).skuxpdv[u], b=agg(X.prev,v).skuxpdv[u]; return {t:sgn(a-b,1),p:a-b>=0?'gr':'rd'}; })()]);
+    return {title:'Evolución SKU x PDV', sub:`${W} · ${mlab(X.cur)} parcial al ${dateL()}`, tables:[{h:'Cerveza',cols:['Vendedor',...ks.map(mlab),'vs MA'],rows:T('CZA')},{h:'UNG',cols:['Vendedor',...ks.map(mlab),'vs MA'],rows:T('UNG')}],
+      txt:`*# SKU x PDV · ${W}*\n_${ks.map(mlab).join(' → ')} (${mlab(X.cur)} al ${dateL()})_\n\n*Cerveza*\n`+T('CZA').map(r=>`${r[0]}: ${r.slice(1,-1).join(' → ')} (${r[r.length-1].t})`).join('\n')+`\n\n*UNG*\n`+T('UNG').map(r=>`${r[0]}: ${r.slice(1,-1).join(' → ')} (${r[r.length-1].t})`).join('\n')};
+  }
+  if(r==='frescura'){
+    const it=frescItems(); const G=[['473','473 cc'],['1000','Litro'],['710','710 cc'],['340','340 cc'],['269','269 cc']]; const fd=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(2,4):'–';
+    const tabs=G.map(([k,l])=>{ const by={}; for(const i of it.filter(i=>i.cal===k)){ const z=by[i.p]=by[i.p]||{p:i.p,b:0,vto:i.vto,dd:i.dd}; z.b+=+i.b||0; if((i.vto||'9')<(z.vto||'9')){z.vto=i.vto;z.dd=i.dd;} }
+      const g=Object.values(by).sort((a,b)=>(a.vto||'9')<(b.vto||'9')?-1:1).slice(0,4); return g.length?{h:l,cols:['Producto','Bultos','Próx. vto'],rows:g.map(z=>[tc(z.p),nf(z.b),{t:fd(z.vto),p:z.dd!=null&&z.dd<=45?'rd':z.dd!=null&&z.dd<=75?'yl':'bl'}])}:null; }).filter(Boolean);
+    return {title:'Frescura · Cerveza', sub:`Vencimientos por calibre · stock al ${fd(D.fresh&&D.fresh.fecha)}`, tables:tabs, note:'Los 4 vencimientos más próximos de cada calibre',
+      txt:`*📅 FRESCURA CERVEZA*\n_Stock al ${fd(D.fresh&&D.fresh.fecha)} · próximos vencimientos_\n\n`+tabs.map(t=>`*${t.h}*\n`+t.rows.map(r=>`▪️ ${r[0]} · ${r[1]} bultos · vto ${r[2].t}`).join('\n')).join('\n\n')};
+  }
+  if(r==='cli'){
+    const c=+arg, k=D.clis[c]; if(!k) return null; const x=X.M[X.cur].get(c), g=gv(c), ac=actions(c), sg=suggest(c,6);
+    const foc=MSEG.filter(([q])=>q!=='CCL').map(([q,s])=>(g.seg[q]?'✅ ':'❌ ')+s);
+    return {title:tc(k.n), sub:`#${c} · ${tc(k.d||'')} · ${vn(k.v)}`, kpis:UNS.map(u=>({l:UNN[u]+' '+mlab(X.cur),v:nf(x?x.hl[u]:0,1)+' HL',s:'SKU '+(x?x.sku[u].size:0),c:{CZA:'#E8731E',UNG:'#2F6FDE',AGUA:'#15A3C7'}[u]})).concat([{l:'EDF',v:String(k.e??'–'),s:'equipos de frío',c:'#1FAA59'}]),
+      list:[...ac.map(a=>({t:strip(a.h).split(':')[0],s:strip(a.h).split(':').slice(1).join(':').trim(),pc:a.t==='rd'?'rd':a.t==='yl'?'yl':'bl',r:''})),{t:'Focos',s:foc.join('  '),pc:'bl',r:''},...(sg.length?[{t:'Sugeridos',s:sg.map(o=>tc(o.f.n)).join(' · '),pc:'gr',r:''}]:[])],
+      txt:`*🏪 ${tc(k.n)} · #${c}*\n_${tc(k.d||'')} · ${vn(k.v)}_\n\n`+UNS.map(u=>`${UNN[u]}: ${nf(x?x.hl[u]:0,1)} HL · SKU ${x?x.sku[u].size:0}`).join('\n')+`\n\n*Para la visita*\n`+(ac.length?ac.map(a=>'▪️ '+strip(a.h)).join('\n'):'✓ Al día')+`\n\n*Focos*\n${foc.join('\n')}`+(sg.length?`\n\n*Sugeridos*\n`+sg.map(o=>'➕ '+tc(o.f.n)).join('\n'):'')};
+  }
+  if(r==='surtido'){
+    if(SC&&D.clis[SC]){ const c=SC, k=D.clis[c], pv=penVend(k.v), h=X.hist.get(c)||new Set(), out=[];
+      for(const s in pv.cnt){ const sk=+s,f=X.P[sk]; if(!f||f.skip||h.has(sk)||!X.active.has(sk)||!SU.includes(f.un)) continue; const p=pv.cnt[s]/pv.n; if(p>=0.15) out.push({f,p,n:pv.cnt[s]}); }
+      out.sort((a,b)=>b.p-a.p);
+      const items=out.map(o=>({t:tc(o.f.n),s:`${UNN[o.f.un]} · lo compran ${o.n} de ${pv.n} clientes de ${first(k.v)}`,r:nf(o.p*100)+'%',pc:o.p>=0.6?'gr':o.p>=0.35?'yl':'bl'}));
+      return {title:'Surtido sugerido', sub:`${tc(k.n)} · #${c} · ${vn(k.v)}`, list:items.slice(0,16), more:Math.max(0,items.length-16),
+        txt:`*➕ SURTIDO SUGERIDO*\n*${tc(k.n)} · #${c}*\n_No los compró en 4 meses y sí la cartera de ${first(k.v)}_\n\n`+items.map(o=>`▪️ ${o.t} (${o.r} de la cartera)`).join('\n')}; }
+    const cl=clientsOf(VEND), opp=[];
+    for(const s of X.active){ const f=X.P[s]; if(!f||f.skip||!SU.includes(f.un)) continue; const p=X.pen[s]||0; if(p<0.15) continue; const miss=cl.filter(c=>!(X.hist.get(c)||new Set()).has(s)).length; if(miss) opp.push({f,p,miss}); }
+    opp.sort((a,b)=>b.p*b.miss-a.p*a.miss);
+    const rows=opp.slice(0,14).map(o=>[tc(o.f.n),{t:nf(o.p*100)+'%',p:'bl'},{t:String(o.miss),p:'rd'}]);
+    return {title:'Oportunidades de surtido', sub:`${W} · ${SU.map(u=>UNN[u]).join(' + ')} · lo que la cartera compra y estos clientes no`, table:{cols:['Producto','Lo compra','Ctes sin él'],rows},
+      txt:`*➕ OPORTUNIDADES DE SURTIDO · ${W}*\n_${SU.map(u=>UNN[u]).join(' + ')}: productos que compra la cartera y estos clientes no_\n\n`+opp.slice(0,14).map(o=>`▪️ ${tc(o.f.n)}: lo compra el ${nf(o.p*100)}% · faltan ${o.miss} clientes`).join('\n')};
+  }
+  return null;
+}
+/* ---- render de la foto ---- */
+async function shotCanvas(S){
+  try{ await document.fonts.ready; }catch(e){}
+  const Wd=1080, P=44, C=document.createElement('canvas'), x=C.getContext('2d');
+  const RH=58, HH=200;
+  let H=HH+30;
+  if(S.kpis) H+=Math.ceil(S.kpis.length/4)*150+20;
+  const tbls=S.tables||(S.table?[S.table]:[]);
+  for(const t of tbls) H+=(t.h?56:0)+RH*(t.rows.length+1)+26;
+  if(S.list) H+=S.list.reduce((s,o)=>s+(o.s2?118:88),0)+20+(S.more?50:0);
+  if(S.note) H+=44; H+=70;
+  C.width=Wd; C.height=H;
+  const rr=(X0,Y0,w,h,r,fill)=>{ x.beginPath(); x.roundRect(X0,Y0,w,h,r); x.fillStyle=fill; x.fill(); };
+  const fit=(s,w)=>{ s=String(s); if(x.measureText(s).width<=w) return s; while(s.length>1&&x.measureText(s+'…').width>w) s=s.slice(0,-1); return s+'…'; };
+  const wrap=(s,w,maxL)=>{ const ws=String(s).split(' '); const L=[]; let cur=''; for(const t of ws){ const n=cur?cur+' '+t:t; if(x.measureText(n).width>w&&cur){ L.push(cur); cur=t; } else cur=n; } if(cur) L.push(cur); if(L.length>maxL){ L.length=maxL; L[maxL-1]=fit(L[maxL-1]+'…',w); } return L; };
+  const PC={gr:['#E3F6EA','#127A3E'],rd:['#FDECEC','#B4262B'],yl:['#FFF4D6','#9A6500'],bl:['#E6EEFF','#1E4396']};
+  // fondo
+  x.fillStyle='#FFF8E7'; x.fillRect(0,0,Wd,H);
+  const g=x.createLinearGradient(0,0,Wd,HH); g.addColorStop(0,'#1E4396'); g.addColorStop(1,'#14306E'); x.fillStyle=g; x.fillRect(0,0,Wd,HH);
+  x.fillStyle='#F5A623'; x.fillRect(0,HH-8,Wd,8);
+  // logos
+  const ls=document.querySelector('.lg-s'), lq=document.querySelector('.lg-q');
+  rr(Wd-P-250,34,250,96,18,'#FFF8E7');
+  try{ if(ls) x.drawImage(ls,Wd-P-240,42,80,80); if(lq){ const r=lq.naturalWidth/lq.naturalHeight; const h=58, w=Math.min(150,h*r); x.drawImage(lq,Wd-P-150,53,w,h); } }catch(e){}
+  x.fillStyle='#FFC94A'; x.font='800 22px Figtree, sans-serif'; x.fillText('CERVEZA · SURCALA AUTOSERVICIOS',P,58);
+  x.fillStyle='#fff'; x.font='900 50px Unbounded, Figtree, sans-serif'; x.fillText(fit(S.title,Wd-2*P-280),P,120);
+  x.fillStyle='#D6E0F7'; x.font='700 23px Figtree, sans-serif'; x.fillText(fit(S.sub,Wd-2*P-270),P,164);
+  let y=HH+30;
+  if(S.kpis){ const cw=(Wd-2*P-3*16)/4;
+    S.kpis.forEach((k,i)=>{ const cx=P+(i%4)*(cw+16), cy=y+Math.floor(i/4)*150; rr(cx,cy,cw,134,20,'#fff'); x.fillStyle=k.c; x.fillRect(cx+18,cy+22,12,12);
+      x.fillStyle='#6B7280'; x.font='800 17px Figtree, sans-serif'; x.fillText(fit(k.l.toUpperCase(),cw-50),cx+38,cy+33);
+      x.fillStyle='#14306E'; x.font='900 33px Unbounded, sans-serif'; x.fillText(fit(k.v,cw-30),cx+18,cy+82);
+      x.fillStyle='#6B7280'; x.font='700 17px Figtree, sans-serif'; x.fillText(fit(k.s||'',cw-30),cx+18,cy+114); });
+    y+=Math.ceil(S.kpis.length/4)*150+20; }
+  for(const t of tbls){
+    if(t.h){ x.fillStyle='#14306E'; x.font='900 28px Unbounded, sans-serif'; x.fillText(t.h,P,y+36); y+=56; }
+    const n=t.cols.length, c0=n>6?260:n>4?320:430, cw=(Wd-2*P-c0)/(n-1);
+    rr(P,y,Wd-2*P,RH-6,14,'#14306E'); x.fillStyle='#fff'; x.font='800 18px Figtree, sans-serif';
+    t.cols.forEach((h,i)=>{ const cx=i===0?P+18:P+c0+cw*(i-1)+cw/2; x.textAlign=i===0?'left':'center'; x.fillText(fit(h.toUpperCase(),i===0?c0-30:cw-8),cx,y+34); });
+    y+=RH;
+    t.rows.forEach((r,ri)=>{ const tot=t.tot&&ri===t.rows.length-1; if(tot) rr(P,y-4,Wd-2*P,RH,12,'#FFF1CC'); else if(ri%2===0) rr(P,y-4,Wd-2*P,RH,12,'#FFFFFF');
+      r.forEach((cel,i)=>{ const cx=i===0?P+18:P+c0+cw*(i-1)+cw/2; const o=typeof cel==='object'&&cel?cel:{t:String(cel)};
+        x.textAlign=i===0?'left':'center';
+        if(i===0){ x.fillStyle='#14306E'; x.font=(tot?'900 ':'800 ')+'22px Figtree, sans-serif'; x.fillText(fit(o.t,c0-30),cx,y+33); return; }
+        x.font='800 21px Figtree, sans-serif'; const tw=Math.min(cw-12,x.measureText(o.t).width+26);
+        if(o.p){ rr(cx-tw/2,y+8,tw,38,19,PC[o.p][0]); x.fillStyle=PC[o.p][1]; } else x.fillStyle='#14213D';
+        x.fillText(fit(o.t,cw-16),cx,y+34); });
+      x.textAlign='left'; y+=RH; });
+    y+=26;
+  }
+  if(S.list){ for(const o of S.list){ const h=o.s2?108:78; rr(P,y,Wd-2*P,h,16,'#fff'); x.fillStyle=PC[o.pc||'bl'][1]; x.fillRect(P,y+14,6,h-28);
+      x.fillStyle='#14306E'; x.font='800 23px Figtree, sans-serif'; x.fillText(fit(o.t,Wd-2*P-200),P+22,y+32);
+      x.fillStyle='#555'; x.font='600 18.5px Figtree, sans-serif'; x.fillText(fit(o.s||'',Wd-2*P-44),P+22,y+60);
+      if(o.s2){ x.fillStyle='#127A3E'; x.font='700 18.5px Figtree, sans-serif'; x.fillText(fit(o.s2,Wd-2*P-44),P+22,y+90); }
+      if(o.r){ x.font='900 22px Unbounded, sans-serif'; const tw=x.measureText(o.r).width+30; rr(Wd-P-tw-14,y+10,tw,38,19,PC[o.pc||'bl'][0]); x.fillStyle=PC[o.pc||'bl'][1]; x.fillText(o.r,Wd-P-tw+1,y+37); }
+      y+=h+10; }
+    if(S.more){ x.fillStyle='#6B7280'; x.font='800 20px Figtree, sans-serif'; x.fillText(`+ ${S.more} más en el portal`,P,y+30); y+=50; }
+    y+=10; }
+  if(S.note){ x.fillStyle='#6B7280'; x.font='600 18px Figtree, sans-serif'; x.fillText(fit(S.note,Wd-2*P),P,y+20); y+=44; }
+  x.fillStyle='#14306E'; x.fillRect(0,H-56,Wd,56); x.fillStyle='#FFC94A'; x.font='800 19px Figtree, sans-serif'; x.fillText(`Portal Cerveza AS · Surcala · datos al ${dateL()}/${X.cy}`,P,H-21);
+  return C;
+}
+function toast(m){ let t=document.getElementById('toast'); if(!t){ t=document.createElement('div'); t.id='toast'; document.body.appendChild(t); } t.textContent=m; t.className='on'; clearTimeout(t._h); t._h=setTimeout(()=>t.className='',2600); }
+async function copyText(s){ try{ await navigator.clipboard.writeText(s); return true; }catch(e){ const ta=document.createElement('textarea'); ta.value=s; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(_){ } ta.remove(); return ok; } }
+async function copyImage(blob,name){
+  try{ if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){ await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); toast('📷 Foto copiada: pegala en WhatsApp'); return; } }catch(e){}
+  try{ const f=new File([blob],name,{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); toast('📷 Foto descargada');
+}
+function bindShare(r,arg){
+  const el=document.getElementById('shb'); if(!el) return;
+  const isImg=(r==='ptc'||r==='ptr');
+  if(!isImg && !SHARE(r,arg)){ el.innerHTML=''; return; }
+  el.innerHTML=`<button class="shbtn" id="shImg">📷 Copiar foto</button><button class="shbtn" id="shTxt">📝 Copiar texto</button>`;
+  document.getElementById('shImg').onclick=async()=>{
+    const b=document.getElementById('shImg'); b.disabled=true; b.textContent='⏳ Armando…';
+    try{
+      let blob;
+      if(isImg){ const im=document.getElementById('pimg'); if(!im||!im.complete||!im.naturalWidth) throw new Error('sin foto'); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); blob=await new Promise(ok=>c.toBlob(ok,'image/png')); }
+      else { const S=SHARE(r,arg); const c=await shotCanvas(S); blob=await new Promise(ok=>c.toBlob(ok,'image/png')); }
+      await copyImage(blob,`${(r||'resumen')}_${X.cur}.png`);
+    }catch(e){ toast('No se pudo armar la foto'); }
+    b.disabled=false; b.textContent='📷 Copiar foto';
+  };
+  document.getElementById('shTxt').onclick=async()=>{
+    const s = isImg ? `*${r==='ptc'?'PTC · Precio al consumidor':'PTR · Precio al retail'} · Cerveza*\nActualizado en el portal: ${location.href.split('#')[0]}#${r}` : SHARE(r,arg).txt+`\n\n🔗 Más detalle en el portal: ${location.href.split('#')[0]}`;
+    toast((await copyText(s))?'📝 Texto copiado: pegalo en WhatsApp':'No se pudo copiar');
+  };
+}
 
 window.__portal={ json:()=>{ if(!W) W=JSON.parse(JSON.stringify(D)); return finalJSON(); }, obj:o=>{ if(!W) W=JSON.parse(JSON.stringify(D)); W.obj=Object.assign(W.obj||{},o); W.demo=false; }, log:()=>LOG.join('\n') };
 window.addEventListener('hashchange',route);
